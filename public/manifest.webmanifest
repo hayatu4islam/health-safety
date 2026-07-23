@@ -1,0 +1,10 @@
+{
+  "name": "Health & Safety Portal",
+  "short_name": "H&S",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "description": "Responsive health and safety management dashboard for desktop and mobile.",
+  "icons": []
+}

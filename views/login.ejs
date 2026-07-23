@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | H&S Portal</title>
+  <link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body class="auth-body">
+  <div class="auth-card">
+    <h1>Health & Safety Portal</h1>
+    <p class="hint">Sign in to access risk, training, permits, and incident reporting.</p>
+    <% if (error) { %>
+      <div class="error-banner"><%= error %></div>
+    <% } %>
+    <form action="/login" method="POST">
+      <input type="text" name="username" placeholder="Username" required />
+      <input type="password" name="password" placeholder="Password" required />
+      <button type="submit">Login</button>
+    </form>
+    <p class="auth-link"><a href="/register">Create account</a></p>
+    <p class="demo-credentials">Demo admin: admin / admin123</p>
+  </div>
+</body>
+</html>
