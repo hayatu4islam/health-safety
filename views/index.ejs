@@ -14,245 +14,300 @@
   <title>Health & Safety Portal</title>
 </head>
 <body>
-  <header class="hero">
-    <div>
-      <p class="eyebrow">H&S Management</p>
-      <h1>Health & Safety Dashboard</h1>
-      <p class="subtext">Risk control, investigations, training, permits, and analytics in one place.</p>
-      <div class="welcome-row">
-        <span>Signed in as <strong><%= user.name %></strong></span>
-        <form action="/logout" method="POST" class="inline-form">
-          <button type="submit" class="ghost-button">Logout</button>
-        </form>
-      </div>
-    </div>
-    <div class="hero-stats">
-      <div class="stat-card">
-        <span>Active Risk Assessments</span>
-        <strong><%= data.riskAssessments.filter(r => r.status === 'In Progress').length %></strong>
-      </div>
-      <div class="stat-card">
-        <span>Completed eLearning</span>
-        <strong><%= data.completedElearning %>/<%= data.totalStaff %></strong>
-      </div>
-      <div class="stat-card">
-        <span>Days Lost</span>
-        <strong><%= data.lostDays %></strong>
-      </div>
-    </div>
-  </header>
-
-  <main class="dashboard-grid">
-    <section class="card span-2">
-      <h2>Analytics Overview</h2>
-      <div class="chart-grid">
-        <div class="chart-card">
-          <h3>Risk status</h3>
-          <div class="bar-chart">
-            <div class="bar-group"><span>In Progress</span><div class="bar"><div style="width:<%= data.chartStats.riskStatus[0] * 30 %>px"></div></div></div>
-            <div class="bar-group"><span>Completed</span><div class="bar"><div style="width:<%= data.chartStats.riskStatus[1] * 30 %>px"></div></div></div>
-          </div>
-        </div>
-        <div class="chart-card">
-          <h3>Incident severity</h3>
-          <div class="bar-chart">
-            <div class="bar-group"><span>Low</span><div class="bar"><div style="width:<%= data.chartStats.incidentSeverity[0] * 30 %>px"></div></div></div>
-            <div class="bar-group"><span>Medium</span><div class="bar"><div style="width:<%= data.chartStats.incidentSeverity[1] * 30 %>px"></div></div></div>
-            <div class="bar-group"><span>High</span><div class="bar"><div style="width:<%= data.chartStats.incidentSeverity[2] * 30 %>px"></div></div></div>
-          </div>
-        </div>
-        <div class="chart-card">
-          <h3>eLearning status</h3>
-          <div class="bar-chart">
-            <div class="bar-group"><span>Completed</span><div class="bar"><div style="width:<%= data.chartStats.eLearningStatus[0] * 30 %>px"></div></div></div>
-            <div class="bar-group"><span>In Progress</span><div class="bar"><div style="width:<%= data.chartStats.eLearningStatus[1] * 30 %>px"></div></div></div>
-          </div>
-        </div>
-        <div class="chart-card">
-          <h3>Permit types</h3>
-          <div class="bar-chart">
-            <div class="bar-group"><span>Hot Work</span><div class="bar"><div style="width:<%= data.chartStats.permitTypes[0] * 30 %>px"></div></div></div>
-            <div class="bar-group"><span>Cold Work</span><div class="bar"><div style="width:<%= data.chartStats.permitTypes[1] * 30 %>px"></div></div></div>
-          </div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">H&S</div>
+        <div>
+          <h2>Portal</h2>
+          <p>Health & Safety</p>
         </div>
       </div>
-    </section>
 
-    <section class="card">
-      <h2>1. Risk Assessment</h2>
-      <form action="/risk-assessment" method="POST" enctype="multipart/form-data">
-        <input type="text" name="title" placeholder="Assessment title" required>
-        <input type="text" name="owner" placeholder="Owner" required>
-        <select name="status">
-          <option value="In Progress">In Progress</option>
-          <option value="Completed">Completed</option>
-        </select>
-        <input type="number" name="progress" min="0" max="100" value="50" required>
-        <input type="file" name="attachment" accept="image/*,.pdf,.doc,.docx" />
-        <button type="submit">Save assessment</button>
-      </form>
-      <ul class="list-card">
-        <% data.riskAssessments.forEach(item => { %>
-          <li><strong><%= item.id %></strong> - <%= item.title %> (<%= item.status %>, <%= item.progress %>%)</li>
-        <% }) %>
-      </ul>
-    </section>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-panel="overview">Overview</button>
+        <button class="nav-item" data-panel="risk">Risk Assessment</button>
+        <button class="nav-item" data-panel="incident">Accident & Near Miss</button>
+        <button class="nav-item" data-panel="coshh">COSHH</button>
+        <button class="nav-item" data-panel="training">Training</button>
+        <button class="nav-item" data-panel="elearning">eLearning</button>
+        <button class="nav-item" data-panel="hazard">Hazard Reporting</button>
+        <button class="nav-item" data-panel="documents">Documents</button>
+        <button class="nav-item" data-panel="responsibilities">Responsibilities</button>
+        <button class="nav-item" data-panel="days-lost">Days Lost</button>
+        <button class="nav-item" data-panel="permits">Permits</button>
+      </nav>
+    </aside>
 
-    <section class="card">
-      <h2>2. Accident & Near Miss Investigation</h2>
-      <form action="/incident" method="POST" enctype="multipart/form-data">
-        <input type="text" name="type" placeholder="Accident / Near Miss" required>
-        <input type="text" name="title" placeholder="Incident title" required>
-        <select name="severity">
-          <option>Low</option>
-          <option>Medium</option>
-          <option>High</option>
-        </select>
-        <select name="status">
-          <option>Investigation In Progress</option>
-          <option>Reported</option>
-          <option>Closed</option>
-        </select>
-        <input type="file" name="image" accept="image/*" />
-        <input type="file" name="video" accept="video/*" />
-        <button type="submit">Submit report</button>
-      </form>
-      <ul class="list-card">
-        <% data.incidents.forEach(item => { %>
-          <li><strong><%= item.id %></strong> - <%= item.type %>: <%= item.title %> (<%= item.severity %>)</li>
-        <% }) %>
-      </ul>
-    </section>
+    <main class="content-area">
+      <div class="content-panel active" data-panel-mark="overview">
+        <div class="hero-card">
+          <div>
+            <p class="eyebrow">H&S Management</p>
+            <h1>Health & Safety Dashboard</h1>
+            <p class="subtext">Risk control, investigations, training, permits, and analytics in one place.</p>
+            <div class="welcome-row">
+              <span>Signed in as <strong><%= user.name %></strong></span>
+              <form action="/logout" method="POST" class="inline-form">
+                <button type="submit" class="ghost-button">Logout</button>
+              </form>
+            </div>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-card">
+              <span>Active Risk Assessments</span>
+              <strong><%= data.riskAssessments.filter(r => r.status === 'In Progress').length %></strong>
+            </div>
+            <div class="stat-card">
+              <span>Completed eLearning</span>
+              <strong><%= data.completedElearning %>/<%= data.totalStaff %></strong>
+            </div>
+            <div class="stat-card">
+              <span>Days Lost</span>
+              <strong><%= data.lostDays %></strong>
+            </div>
+          </div>
+        </div>
 
-    <section class="card">
-      <h2>3. Near Miss Reporting</h2>
-      <p class="hint">Use the investigation form above to log near miss events and attachments.</p>
-    </section>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3>Risk status</h3>
+            <div class="bar-chart">
+              <div class="bar-group"><span>In Progress</span><div class="bar"><div style="width:<%= data.chartStats.riskStatus[0] * 30 %>px"></div></div></div>
+              <div class="bar-group"><span>Completed</span><div class="bar"><div style="width:<%= data.chartStats.riskStatus[1] * 30 %>px"></div></div></div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Incident severity</h3>
+            <div class="bar-chart">
+              <div class="bar-group"><span>Low</span><div class="bar"><div style="width:<%= data.chartStats.incidentSeverity[0] * 30 %>px"></div></div></div>
+              <div class="bar-group"><span>Medium</span><div class="bar"><div style="width:<%= data.chartStats.incidentSeverity[1] * 30 %>px"></div></div></div>
+              <div class="bar-group"><span>High</span><div class="bar"><div style="width:<%= data.chartStats.incidentSeverity[2] * 30 %>px"></div></div></div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>eLearning status</h3>
+            <div class="bar-chart">
+              <div class="bar-group"><span>Completed</span><div class="bar"><div style="width:<%= data.chartStats.eLearningStatus[0] * 30 %>px"></div></div></div>
+              <div class="bar-group"><span>In Progress</span><div class="bar"><div style="width:<%= data.chartStats.eLearningStatus[1] * 30 %>px"></div></div></div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Permit types</h3>
+            <div class="bar-chart">
+              <div class="bar-group"><span>Hot Work</span><div class="bar"><div style="width:<%= data.chartStats.permitTypes[0] * 30 %>px"></div></div></div>
+              <div class="bar-group"><span>Cold Work</span><div class="bar"><div style="width:<%= data.chartStats.permitTypes[1] * 30 %>px"></div></div></div>
+            </div>
+          </div>
+        </div>
 
-    <section class="card">
-      <h2>4. COSHH Assessment</h2>
-      <form action="/coshh" method="POST" enctype="multipart/form-data">
-        <input type="text" name="chemical" placeholder="Chemical / substance" required>
-        <input type="text" name="assessor" placeholder="Assessor" required>
-        <select name="status">
-          <option>Completed</option>
-          <option>In Review</option>
-        </select>
-        <input type="file" name="attachment" accept="image/*,.pdf,.doc,.docx" />
-        <button type="submit">Save COSHH</button>
-      </form>
-    </section>
-
-    <section class="card">
-      <h2>5. Staff Training Records</h2>
-      <form action="/training" method="POST">
-        <input type="text" name="staff" placeholder="Staff member" required>
-        <input type="text" name="course" placeholder="Training course" required>
-        <select name="status">
-          <option>Completed</option>
-          <option>In Progress</option>
-        </select>
-        <input type="date" name="expiry" required>
-        <button type="submit">Add record</button>
-      </form>
-    </section>
-
-    <section class="card">
-      <h2>6. eLearning Progress</h2>
-      <form action="/elearning" method="POST">
-        <input type="text" name="staff" placeholder="Staff member" required>
-        <input type="text" name="module" placeholder="Module" required>
-        <select name="status">
-          <option>Completed</option>
-          <option>In Progress</option>
-        </select>
-        <button type="submit">Save progress</button>
-      </form>
-      <ul class="list-card">
-        <% data.elearning.forEach(item => { %>
-          <li><strong><%= item.staff %></strong> - <%= item.module %> (<%= item.status %>)</li>
-        <% }) %>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>7. Hazard Reporting</h2>
-      <form action="/hazard" method="POST" enctype="multipart/form-data">
-        <input type="text" name="title" placeholder="Hazard title" required>
-        <select name="severity">
-          <option>Low</option>
-          <option>Medium</option>
-          <option>High</option>
-        </select>
-        <select name="status">
-          <option>Open</option>
-          <option>Resolved</option>
-        </select>
-        <input type="file" name="image" accept="image/*" />
-        <input type="file" name="video" accept="video/*" />
-        <button type="submit">Report hazard</button>
-      </form>
-    </section>
-
-    <section class="card">
-      <h2>8. External Document Upload</h2>
-      <form action="/documents" method="POST" enctype="multipart/form-data">
-        <input type="text" name="category" placeholder="Document category" required>
-        <input type="file" name="document" required>
-        <button type="submit">Upload document</button>
-      </form>
-      <ul class="list-card">
-        <% data.documents.forEach(item => { %>
-          <li><strong><%= item.category %></strong> - <%= item.name %></li>
-        <% }) %>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>9. Responsibilities</h2>
-      <form action="/responsibility" method="POST">
-        <input type="text" name="staff" placeholder="Staff member" required>
-        <input type="text" name="duty" placeholder="Role / responsibility" required>
-        <input type="text" name="due" placeholder="Frequency" required>
-        <button type="submit">Assign</button>
-      </form>
-    </section>
-
-    <section class="card">
-      <h2>10. Days Lost Calculator</h2>
-      <div class="calculator-box">
-        <p>UK legislative basis: lost-time absence should be monitored for RIDDOR threshold evaluation and management review.</p>
-        <div class="calc-pill">Estimated lost days: <strong><%= data.lostDays %></strong></div>
-        <p class="hint">This dashboard uses a simple UK-aligned lost-day record for absence tracking and review.</p>
+        <div class="summary-grid">
+          <div><span>Risk assessments</span><strong><%= data.riskAssessments.length %></strong></div>
+          <div><span>Incidents</span><strong><%= data.incidents.length %></strong></div>
+          <div><span>Hazard reports</span><strong><%= data.hazards.length %></strong></div>
+          <div><span>Permits</span><strong><%= data.permits.length %></strong></div>
+        </div>
       </div>
-    </section>
 
-    <section class="card">
-      <h2>11. Work Permits</h2>
-      <form action="/permit" method="POST">
-        <select name="type">
-          <option>Hot Work</option>
-          <option>Cold Work</option>
-        </select>
-        <input type="text" name="location" placeholder="Location" required>
-        <select name="status">
-          <option>Approved</option>
-          <option>Pending</option>
-          <option>Rejected</option>
-        </select>
-        <button type="submit">Issue permit</button>
-      </form>
-    </section>
-
-    <section class="card span-2">
-      <h2>12. Activity Summary</h2>
-      <div class="summary-grid">
-        <div><span>Risk assessments</span><strong><%= data.riskAssessments.length %></strong></div>
-        <div><span>Incidents</span><strong><%= data.incidents.length %></strong></div>
-        <div><span>Hazard reports</span><strong><%= data.hazards.length %></strong></div>
-        <div><span>Permits</span><strong><%= data.permits.length %></strong></div>
+      <div class="content-panel" data-panel-mark="risk">
+        <section class="card">
+          <h2>Risk Assessment</h2>
+          <form action="/risk-assessment" method="POST" enctype="multipart/form-data">
+            <input type="text" name="title" placeholder="Assessment title" required>
+            <input type="text" name="owner" placeholder="Owner" required>
+            <select name="status">
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+            <input type="number" name="progress" min="0" max="100" value="50" required>
+            <input type="file" name="attachment" accept="image/*,.pdf,.doc,.docx" />
+            <button type="submit">Save assessment</button>
+          </form>
+          <ul class="list-card">
+            <% data.riskAssessments.forEach(item => { %>
+              <li><strong><%= item.id %></strong> - <%= item.title %> (<%= item.status %>, <%= item.progress %>%)</li>
+            <% }) %>
+          </ul>
+        </section>
       </div>
-    </section>
-  </main>
+
+      <div class="content-panel" data-panel-mark="incident">
+        <section class="card">
+          <h2>Accident & Near Miss Investigation</h2>
+          <form action="/incident" method="POST" enctype="multipart/form-data">
+            <input type="text" name="type" placeholder="Accident / Near Miss" required>
+            <input type="text" name="title" placeholder="Incident title" required>
+            <select name="severity">
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+            </select>
+            <select name="status">
+              <option>Investigation In Progress</option>
+              <option>Reported</option>
+              <option>Closed</option>
+            </select>
+            <input type="file" name="image" accept="image/*" />
+            <input type="file" name="video" accept="video/*" />
+            <button type="submit">Submit report</button>
+          </form>
+          <ul class="list-card">
+            <% data.incidents.forEach(item => { %>
+              <li><strong><%= item.id %></strong> - <%= item.type %>: <%= item.title %> (<%= item.severity %>)</li>
+            <% }) %>
+          </ul>
+        </section>
+      </div>
+
+      <div class="content-panel" data-panel-mark="coshh">
+        <section class="card">
+          <h2>COSHH Assessment</h2>
+          <form action="/coshh" method="POST" enctype="multipart/form-data">
+            <input type="text" name="chemical" placeholder="Chemical / substance" required>
+            <input type="text" name="assessor" placeholder="Assessor" required>
+            <select name="status">
+              <option>Completed</option>
+              <option>In Review</option>
+            </select>
+            <input type="file" name="attachment" accept="image/*,.pdf,.doc,.docx" />
+            <button type="submit">Save COSHH</button>
+          </form>
+        </section>
+      </div>
+
+      <div class="content-panel" data-panel-mark="training">
+        <section class="card">
+          <h2>Staff Training Records</h2>
+          <form action="/training" method="POST">
+            <input type="text" name="staff" placeholder="Staff member" required>
+            <input type="text" name="course" placeholder="Training course" required>
+            <select name="status">
+              <option>Completed</option>
+              <option>In Progress</option>
+            </select>
+            <input type="date" name="expiry" required>
+            <button type="submit">Add record</button>
+          </form>
+        </section>
+      </div>
+
+      <div class="content-panel" data-panel-mark="elearning">
+        <section class="card">
+          <h2>eLearning Progress</h2>
+          <form action="/elearning" method="POST">
+            <input type="text" name="staff" placeholder="Staff member" required>
+            <input type="text" name="module" placeholder="Module" required>
+            <select name="status">
+              <option>Completed</option>
+              <option>In Progress</option>
+            </select>
+            <button type="submit">Save progress</button>
+          </form>
+          <ul class="list-card">
+            <% data.elearning.forEach(item => { %>
+              <li><strong><%= item.staff %></strong> - <%= item.module %> (<%= item.status %>)</li>
+            <% }) %>
+          </ul>
+        </section>
+      </div>
+
+      <div class="content-panel" data-panel-mark="hazard">
+        <section class="card">
+          <h2>Hazard Reporting</h2>
+          <form action="/hazard" method="POST" enctype="multipart/form-data">
+            <input type="text" name="title" placeholder="Hazard title" required>
+            <select name="severity">
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+            </select>
+            <select name="status">
+              <option>Open</option>
+              <option>Resolved</option>
+            </select>
+            <input type="file" name="image" accept="image/*" />
+            <input type="file" name="video" accept="video/*" />
+            <button type="submit">Report hazard</button>
+          </form>
+        </section>
+      </div>
+
+      <div class="content-panel" data-panel-mark="documents">
+        <section class="card">
+          <h2>External Document Upload</h2>
+          <form action="/documents" method="POST" enctype="multipart/form-data">
+            <input type="text" name="category" placeholder="Document category" required>
+            <input type="file" name="document" required>
+            <button type="submit">Upload document</button>
+          </form>
+          <ul class="list-card">
+            <% data.documents.forEach(item => { %>
+              <li><strong><%= item.category %></strong> - <%= item.name %></li>
+            <% }) %>
+          </ul>
+        </section>
+      </div>
+
+      <div class="content-panel" data-panel-mark="responsibilities">
+        <section class="card">
+          <h2>Responsibilities</h2>
+          <form action="/responsibility" method="POST">
+            <input type="text" name="staff" placeholder="Staff member" required>
+            <input type="text" name="duty" placeholder="Role / responsibility" required>
+            <input type="text" name="due" placeholder="Frequency" required>
+            <button type="submit">Assign</button>
+          </form>
+        </section>
+      </div>
+
+      <div class="content-panel" data-panel-mark="days-lost">
+        <section class="card">
+          <h2>Days Lost Calculator</h2>
+          <div class="calculator-box">
+            <p>UK legislative basis: lost-time absence should be monitored for RIDDOR threshold evaluation and management review.</p>
+            <div class="calc-pill">Estimated lost days: <strong><%= data.lostDays %></strong></div>
+            <p class="hint">This dashboard uses a simple UK-aligned lost-day record for absence tracking and review.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="content-panel" data-panel-mark="permits">
+        <section class="card">
+          <h2>Work Permits</h2>
+          <form action="/permit" method="POST">
+            <select name="type">
+              <option>Hot Work</option>
+              <option>Cold Work</option>
+            </select>
+            <input type="text" name="location" placeholder="Location" required>
+            <select name="status">
+              <option>Approved</option>
+              <option>Pending</option>
+              <option>Rejected</option>
+            </select>
+            <button type="submit">Issue permit</button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const navItems = document.querySelectorAll('.nav-item');
+    const panels = document.querySelectorAll('.content-panel');
+
+    navItems.forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = button.dataset.panel;
+
+        navItems.forEach((item) => item.classList.remove('active'));
+        panels.forEach((panel) => panel.classList.remove('active'));
+
+        button.classList.add('active');
+        const match = document.querySelector(`[data-panel-mark="${target}"]`);
+        if (match) match.classList.add('active');
+      });
+    });
+  </script>
 </body>
 </html>
